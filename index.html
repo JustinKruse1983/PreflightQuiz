@@ -2386,7 +2386,9 @@ var qrcode = function() {
 
 </script>
 <script>
-const LIMIT = 20; // seconds per question
+const LIMIT = 30; // seconds per question: 10 s at full points, then points count down
+const HOLD = 10; // seconds the full 1,000 points are on offer
+const MAXP = 1000, MINP = 500; // a correct answer always earns at least 500
 const LETTERS = [["a","Alpha"],["b","Bravo"],["c","Charlie"],["d","Delta"]];
 // Each question: [question, [correct, wrong, wrong, wrong]]. The order is shuffled on screen.
 const SETS = {
@@ -2615,7 +2617,7 @@ const SCN = [
   call:"Ground, Skyhawk 3KP, holding short runway 30, say again the instruction.",
   refs:["91.123(a)","91.129(i)","AIM 4-3"]}
 ];
-const SCN_LIMIT = 45; // seconds: scenarios take longer to read
+const SCN_LIMIT = 55; // seconds: scenarios take longer to read
 const DSETS = {
  D3:{t:"Decision scenarios · Session 3: Systems & emergencies",i:[5,8]},
  D4:{t:"Decision scenarios · Session 4: Airports & radio",i:[9,4,1,7]},
@@ -2629,6 +2631,9 @@ const VERD={best:"Best response",ok:"Partly right",bad:"Unsafe"};
 function opts(q){return q.sc?q.choices.map(c=>c[0]):q[1]}
 function gradeOf(q,oi){return q.sc?q.choices[oi][1]:(oi===0?"best":"bad")}
 function limitOf(q){return q&&q.sc?SCN_LIMIT:LIMIT}
+function ptsAt(ms,q){const H=HOLD*1000,L=limitOf(q)*1000;if(ms<=H)return MAXP;return Math.round(MAXP-(MAXP-MINP)*Math.min(1,(ms-H)/(L-H)))}
+function ptsLabel(ms,q){return ptsAt(ms,q).toLocaleString()+" pts"}
+function ptsFrac(ms,q){return ms<=HOLD*1000?1:(ptsAt(ms,q)-MINP)/(MAXP-MINP)}
 function qTitle(q){return q.sc?q.title:q[0]}
 function bestText(q){const o=opts(q);return o[o.findIndex((_,i)=>gradeOf(q,i)==="best")]}
 function scenarioHead(c,q){if(!q.sc)return;c.append(el("p","label",q.phase));c.append(el("p","sit",q.sit));if(q.radio.length){const r=el("div","radio");q.radio.forEach(([w,t])=>{const d=el("div");d.append(el("b",null,w+": "),document.createTextNode(t));r.append(d)});c.append(r)}c.append(el("p",null,q.q))}
@@ -2745,7 +2750,7 @@ function hostReveal(){
     if(a&&a.e===S.epoch&&Number.isInteger(a.d)&&a.d>=0&&a.d<4){
       split[a.d]++;
       const q=currentQ();const L=limitOf(q)*1000;const g=gradeOf(q,S.order[a.d]);const ok=g==="best";const ms=Math.max(0,Math.min(L,Number(a.ms)||L));
-      const full=Math.round(500+500*(1-ms/L));const pts=ok?full:(g==="ok"&&q.sc?Math.round(full/2):0);
+      const full=ptsAt(ms,q);const pts=ok?full:(g==="ok"&&q.sc?Math.round(full/2):0);
       scores[k].s+=pts;results[k]={ok,g,pts};
     } else results[k]={ok:false,pts:0,none:true};
   }
@@ -2790,7 +2795,7 @@ function renderHostLive(){
     const t=el("div","row");const tm=el("span","timer","");const lab=el("span","muted",answered+" of "+ps.length+" answered");t.append(tm,lab);
     const bar=el("div","bar");const fill=el("i");bar.append(fill);
     c.insertBefore(t,c.children[1]);c.insertBefore(bar,c.children[2]);c.append(pads);
-    const LIM=limitOf(q);const upd=()=>{const left=Math.max(0,LIM-(Date.now()-S.epoch)/1000);tm.textContent=Math.ceil(left);fill.style.width=(left/LIM*100)+"%";
+    const LIM=limitOf(q);const upd=()=>{const el_=Date.now()-S.epoch;const left=Math.max(0,LIM-el_/1000);tm.textContent=ptsLabel(el_,q);fill.style.width=(ptsFrac(el_,q)*100)+"%";
       if(left<=0||(ps.length>0&&answered>=ps.length)){clearInterval(tick);hostReveal()}};
     upd();tick=setInterval(upd,250);
     c.append(hostBar([["Reveal now",hostReveal,false]]));return;
@@ -2835,7 +2840,7 @@ function renderPlayer(){
     if(qSeen!==S.epoch){qSeen=S.epoch}
     const seenAt=window.__seen&&window.__seen.e===S.epoch?window.__seen.t:(window.__seen={e:S.epoch,t:Date.now()}).t;
     if(answeredEpoch===S.epoch){c.append(el("p","big","Answer locked in. Waiting for the reveal…"));return}
-    c.append(el("p","label","Question "+(S.qi+1)));c.append(el("p",null,qTitle(q)));if(q.sc)c.append(el("p","muted","Read the situation on the big screen."));
+    c.append(el("p","label","Question "+(S.qi+1)));{const pl=el("p","timer");pl.style.fontSize="40px";c.append(pl);const u=()=>{pl.textContent=ptsLabel(Date.now()-seenAt,q)};u();tick=setInterval(u,250)}c.append(el("p",null,qTitle(q)));if(q.sc)c.append(el("p","muted","Read the situation on the big screen."));
     const pads=el("div","pads");
     S.order.forEach((oi,d)=>{const b=el("button","pad "+LETTERS[d][0]);b.append(el("b",null,LETTERS[d][1]),el("span",null,opts(q)[oi]));
       b.onclick=()=>{answeredEpoch=S.epoch;room.presence({name:myName,ans:{e:S.epoch,d,ms:Date.now()-seenAt}});renderPlayer()};pads.append(b)});
@@ -2870,7 +2875,7 @@ function renderOffline(){
   const pads=el("div","pads");O.order.forEach((oi,d)=>{const b=el("div","pad "+LETTERS[d][0]);b.append(el("b",null,LETTERS[d][1]),el("span",null,opts(q)[oi]));if(O.phase==="reveal")markPad(b,q,oi,true);pads.append(b)});
   c.append(pads);if(O.phase==="reveal"&&q.sc)c.append(debrief(q));
   const LIM=limitOf(q);
-  if(O.phase==="q"){const upd=()=>{const left=Math.max(0,LIM-(Date.now()-O.start)/1000);tm.textContent=Math.ceil(left);fill.style.width=(left/LIM*100)+"%";if(left<=0){clearInterval(tick);O.phase="reveal";render()}};upd();tick=setInterval(upd,250);
+  if(O.phase==="q"){const upd=()=>{const el_=Date.now()-O.start;const left=Math.max(0,LIM-el_/1000);tm.textContent=ptsLabel(el_,q);fill.style.width=(ptsFrac(el_,q)*100)+"%";if(left<=0){clearInterval(tick);O.phase="reveal";render()}};upd();tick=setInterval(upd,250);
     c.append(hostBar([["Reveal now",()=>{O.phase="reveal";render()},true]]));}
   else{t.remove();bar.remove();c.append(teamRow());c.append(hostBar([[O.qi+1>=set.q.length?"Finish":"Next question",offNext,true]]))}
 }
