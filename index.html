@@ -2713,6 +2713,7 @@ function renderChooser(){
   if(window.Peer){const h=el("button","btn primary","Host a live game");h.onclick=startHost;r.append(h)}
   const o=el("button","btn","Projector only (score teams by hand)");o.onclick=()=>{role="offline";render()};r.append(o);
   c.append(r);
+  c.append(el("p","muted","Version 3 · live points"));
   if(window.Peer){
     c.append(el("p","label","Joining from your phone? Enter the game code"));
     const i=el("input");i.type="text";i.maxLength=4;i.placeholder="CODE";i.autocapitalize="characters";i.style.textTransform="uppercase";i.style.width="8em";
