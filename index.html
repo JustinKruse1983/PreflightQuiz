@@ -2442,15 +2442,21 @@ const SETS = {
   ["What does ANDS stand for?",["Accelerate North, Decelerate South","Always Navigate During Storms","Altitude North, Descend South","Advance Nose, Down Speed"]],
   ["Engine failure: the A in ABC is…",["Airspeed (best glide)","Altimeter","Ammeter","ATC call"]],
   ["Transponder code for an emergency?",["7700","7600","7500","1200"]]]},
- S4:{t:"Session 4: Airports & radio",q:[
-  ["Runway 20 points about which way?",["200° magnetic","020° magnetic","002° magnetic","120° magnetic"]],
-  ["A red sign with white letters is a…",["Mandatory instruction sign","Location sign","Direction sign","Information sign"]],
-  ["At hold short lines, which side may you cross without a clearance?",["The dashed side","The solid side","Either side","Neither"]],
-  ["A steady green light gun signal in flight means…",["Cleared to land","Return for landing","Give way and circle","Airport unsafe"]],
+ S4:{t:"Session 4: Radio & the traffic pattern",q:[
   ["What is the CTAF at Boundary County (65S)?",["123.0","122.8","122.7","121.5"]],
+  ["How do you say N3KP on the radio?",["November Three Kilo Papa","November Three King Peter","Nancy Three Kilo Papa","N Three K P"]],
+  ["At a non-towered airport, make your first call about…",["10 miles out","2 miles out","On downwind","Once you see the runway"]],
+  ["The recommended way to join the pattern at a non-towered airport is…",["45° to the downwind at pattern altitude","Straight-in to final","Crosswind at 500 ft","Overhead at 2,000 ft"]],
+  ["Typical pattern altitude for a piston single?",["1,000 ft AGL","500 ft AGL","1,500 ft MSL","2,000 ft AGL"]],
+  ["Which way does traffic turn at 65S?",["Left traffic","Right traffic","Right for 20, left for 02","Pilot's choice"]],
+  ["A CTAF call should end with…",["The airport name","\"Over\"","\"Roger\"","Your tail number"]],
+  ["You have ATIS information Bravo. On first contact you say…",["\"…with Bravo\"","\"Roger Bravo\"","\"ATIS received\"","Nothing about it"]],
+  ["Felts Field (SFF) Ground is on…",["121.7","121.9","132.5","120.55"]],
   ["'Wilco' means…",["I will comply","I received it","Say again","Unable"]],
-  ["Which must you always read back?",["Hold short instructions","The wind","The ATIS weather","Traffic calls"]],
-  ["Transponder code for lost communications?",["7600","7700","7500","1200"]]]},
+  ["Which must you always read back?",["Hold short instructions","The wind","The altimeter only","Traffic advisories"]],
+  ["Two airplanes on final. Who has the right of way?",["The lower one","The higher one","The faster one","Whoever called first"]],
+  ["The emergency frequency is…",["121.5","122.2","123.45","118.0"]],
+  ["'Say again' means…",["Repeat your last transmission","Speak more slowly","I didn't hear the frequency","Change frequency"]]]},
  S4S:{t:"Session 4: Airport signs & markings",q:[
   ["What does this sign tell you?",["You are on taxiway B","Turn onto taxiway B","Taxiway B is ahead","Hold short of taxiway B"],{k:"sign",s:[["loc","B"]]}],
   ["You see this sign at a taxiway. It means…",["Hold short: runway 4-22 is just ahead","Runway 22 is 4,000 ft long","Taxi to runway 22 via taxiway 4","4,000 ft of runway 22 remain"],{k:"sign",s:[["mand","22-4"]]}],
@@ -2778,7 +2784,7 @@ function renderChooser(){
   if(window.Peer){const h=el("button","btn primary","Host a live game");h.onclick=startHost;r.append(h)}
   const o=el("button","btn","Projector only (score teams by hand)");o.onclick=()=>{role="offline";render()};r.append(o);
   c.append(r);
-  c.append(el("p","muted","Version 5 · marking pictures"));
+  c.append(el("p","muted","Version 6 · new Session 4 radio set"));
   if(window.Peer){
     c.append(el("p","label","Joining from your phone? Enter the game code"));
     const i=el("input");i.type="text";i.maxLength=4;i.placeholder="CODE";i.autocapitalize="characters";i.style.textTransform="uppercase";i.style.width="8em";
