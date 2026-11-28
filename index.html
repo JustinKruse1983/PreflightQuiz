@@ -44,6 +44,28 @@ select,input[type=text]{font:inherit;font-size:20px;padding:10px 12px;border:1px
 .sit{font-size:clamp(18px,2vw,26px);margin:0;max-width:70ch}.radio{font-family:ui-monospace,Menlo,monospace;font-size:clamp(15px,1.5vw,20px);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:10px 12px}
 .deb{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.deb div{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:10px 12px}.deb b{display:block;font-family:var(--display);text-transform:uppercase;letter-spacing:.06em;font-size:13px;color:var(--muted)}
 .result.part{color:var(--fg)}
+.vis{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.sign{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:700;font-size:clamp(44px,6vw,84px);line-height:1;padding:10px 26px;border-radius:4px;min-width:1.6em;text-align:center;display:flex;align-items:center;justify-content:center;min-height:1.6em}
+.vis.sm .sign{font-size:34px}
+.sign.loc{background:#111;color:#f2c200;box-shadow:inset 0 0 0 5px #111,inset 0 0 0 9px #f2c200}
+.sign.dir{background:#f2c200;color:#111}
+.sign.mand{background:#c8102e;color:#fff;box-shadow:0 0 0 4px #111}
+.sign.dist{background:#111;color:#fff}
+.sign.noentry{background:#c8102e;box-shadow:0 0 0 4px #111}
+.sign .ne{display:block;width:1.2em;height:1.2em;border-radius:50%;background:#fff;position:relative}.sign .ne i{position:absolute;left:12%;right:12%;top:40%;height:20%;background:#c8102e}
+.sign.bound{background:#f2c200;padding:10px}
+.sign .bl{display:block;width:2.4em;height:1.2em;background:linear-gradient(90deg,transparent 18%,#111 18% 26%,transparent 26% 36%,#111 36% 44%,transparent 44%),repeating-linear-gradient(180deg,#111 0 10%,transparent 10% 25%);background-size:100% 100%,30% 100%;background-repeat:no-repeat;background-position:0 0,72% 0}
+.gun{display:flex;align-items:center;gap:18px;background:#111;border-radius:8px;padding:14px 20px}
+.gun .label{color:#dfe3ea}
+.lamp{width:clamp(70px,9vw,120px);height:clamp(70px,9vw,120px);border-radius:50%;border:6px solid #333}
+.vis.sm .lamp{width:56px;height:56px}
+.lamp.g{background:#2ee66b;box-shadow:0 0 40px 10px rgba(46,230,107,.6)}
+.lamp.r{background:#ff3030;box-shadow:0 0 40px 10px rgba(255,48,48,.6)}
+.lamp.w{background:#fff;box-shadow:0 0 40px 10px rgba(255,255,255,.6)}
+.lamp.flash{animation:blink 1s steps(1) infinite}
+.lamp.alt{animation:altrg 1.2s steps(1) infinite;background:#ff3030}
+@keyframes blink{50%{background:#222;box-shadow:none}}
+@keyframes altrg{0%{background:#ff3030;box-shadow:0 0 40px 10px rgba(255,48,48,.6)}50%{background:#2ee66b;box-shadow:0 0 40px 10px rgba(46,230,107,.6)}}
 .pad[disabled]{cursor:default}
 .player .pad{min-height:120px;font-size:20px}
 .timer{font-family:var(--display);font-weight:800;font-size:clamp(40px,6vw,80px);font-variant-numeric:tabular-nums;line-height:1}
@@ -2428,6 +2450,36 @@ const SETS = {
   ["'Wilco' means…",["I will comply","I received it","Say again","Unable"]],
   ["Which must you always read back?",["Hold short instructions","The wind","The ATIS weather","Traffic calls"]],
   ["Transponder code for lost communications?",["7600","7700","7500","1200"]]]},
+ S4S:{t:"Session 4: Airport signs & markings",q:[
+  ["What does this sign tell you?",["You are on taxiway B","Turn onto taxiway B","Taxiway B is ahead","Hold short of taxiway B"],{k:"sign",s:[["loc","B"]]}],
+  ["You see this sign at a taxiway. It means…",["Hold short: runway 4-22 is just ahead","Runway 22 is 4,000 ft long","Taxi to runway 22 via taxiway 4","4,000 ft of runway 22 remain"],{k:"sign",s:[["mand","22-4"]]}],
+  ["What does this sign mean?",["Taxiway A is to the right, at the intersection","You are on taxiway A","Runway A is ahead","No entry to taxiway A"],{k:"sign",s:[["dir","A ↗"]]}],
+  ["You're rolling out on the runway and pass this sign. It means…",["3,000 ft of runway remain","You're on taxiway 3","Exit 3 is next","3 minutes to the threshold"],{k:"sign",s:[["dist","3"]]}],
+  ["A red sign with this symbol means…",["No entry for aircraft","Runway closed for maintenance","Stop and contact Ground","Vehicle road ahead"],{k:"sign",s:[["noentry",""]]}],
+  ["What is this sign for?",["ILS critical area holding position","Instrument runway ahead","Ground vehicles only","Hold for ILS weather"],{k:"sign",s:[["mand","ILS"]]}],
+  ["This sign faces you as you leave the runway. Once you're past it you are…",["Clear of the runway's protected area","Entering the runway","On the ILS critical area","On a closed taxiway"],{k:"sign",s:[["bound",""]]}],
+  ["Hold short lines: which side may you cross without a clearance?",["The dashed side","The solid side","Either side","Neither side"]],
+  ["Runway markings are white. Taxiway markings are…",["Yellow","White","Blue","Green"]],
+  ["White arrows on the runway before the threshold mark a displaced threshold. You may use that area for…",["Takeoff and landing rollout, not touchdown","Touchdown only","Nothing at all","Taxi only"]],
+  ["Yellow chevrons before a runway end mean the area is…",["Not usable for taxi, takeoff or landing","Usable for takeoff only","A run-up area","The displaced threshold"]],
+  ["Dashed yellow lines on both sides of a taxiway centerline warn you that…",["A runway holding position is ahead","The taxiway is closed","The taxiway narrows","You're entering a ramp"]],
+  ["Runway 20 at 65S is named for its…",["Magnetic heading of about 200°","True heading of 200°","Length of 2,000 ft","Elevation"]],
+  ["The broad white rectangles about 1,000 ft down the runway are the…",["Aiming point markings","Threshold bars","Touchdown zone lights","Runway hold markings"]]]},
+ S4L:{t:"Session 4: Light gun signals",q:[
+  ["You're in the air. The tower shows you this light. It means…",["Cleared to land","Return for landing","Cleared to taxi","Exercise extreme caution"],{k:"light",c:"g",where:"In the air"}],
+  ["You're on the ground. The tower shows you this light. It means…",["Cleared for takeoff","Cleared to taxi","Cleared to land","Return to starting point"],{k:"light",c:"g",where:"On the ground"}],
+  ["You're on the ground. This light means…",["Cleared to taxi","Cleared for takeoff","Taxi clear of the runway","Stop"],{k:"light",c:"g",f:1,where:"On the ground"}],
+  ["You're in the air. This light means…",["Return for landing","Cleared to land","Give way and keep circling","Airport unsafe, do not land"],{k:"light",c:"g",f:1,where:"In the air"}],
+  ["You're on the ground. This light means…",["Stop","Taxi clear of the runway in use","Return to starting point","Exercise extreme caution"],{k:"light",c:"r",where:"On the ground"}],
+  ["You're in the air. This light means…",["Give way to other aircraft and keep circling","Airport unsafe, do not land","Return for landing","Stop"],{k:"light",c:"r",where:"In the air"}],
+  ["You're in the air. This light means…",["Airport unsafe, do not land","Give way and keep circling","Return for landing","Exercise extreme caution"],{k:"light",c:"r",f:1,where:"In the air"}],
+  ["You're on the ground. This light means…",["Taxi clear of the runway in use","Stop","Return to starting point","Cleared to taxi"],{k:"light",c:"r",f:1,where:"On the ground"}],
+  ["You're on the ground. This light means…",["Return to your starting point on the airport","Cleared to taxi","Exercise extreme caution","Taxi clear of the runway"],{k:"light",c:"w",f:1,where:"On the ground"}],
+  ["In the air or on the ground, this light means…",["Exercise extreme caution","Airport closed","Cleared to land","Stop"],{k:"light",c:"alt",where:"Air or ground"}],
+  ["Flashing white while you're in the air means…",["Nothing: it isn't used in flight","Return for landing","Airport closed","Exercise caution"]],
+  ["Daytime, in flight: how do you acknowledge a light signal?",["Rock your wings","Flash your landing light","Move the ailerons and rudder","Key the mic twice"]],
+  ["At night on the ground: how do you acknowledge?",["Flash your landing or navigation lights","Rock your wings","Move the ailerons or rudder","Key the mic twice"]],
+  ["Radio out in a towered airport's airspace: squawk…",["7600","7700","7500","1200"]]]},
  S5:{t:"Session 5: Airspace & regulations",q:[
   ["Class A airspace starts at…",["18,000 ft MSL","10,000 ft MSL","14,500 ft MSL","12,500 ft MSL"]],
   ["To enter Class C you need…",["Two-way radio communication established","An explicit clearance","Nothing","A flight plan"]],
@@ -2628,6 +2680,16 @@ const DSETS = {
 };
 for(const [k,v] of Object.entries(DSETS))SETS[k]={t:v.t,q:v.i.map(n=>Object.assign({sc:true},SCN[n]))};
 const VERD={best:"Best response",ok:"Partly right",bad:"Unsafe"};
+function visual(q,small){
+  const v=Array.isArray(q)?q[2]:null;if(!v)return null;
+  const w=el("div","vis"+(small?" sm":""));
+  if(v.k==="sign"){v.s.forEach(([t,x])=>{const sg=el("div","sign "+t);
+    if(t==="noentry"){const o=el("span","ne");o.append(el("i"));sg.append(o)}
+    else if(t==="bound"){sg.append(el("span","bl"))}
+    else sg.append(el("span",null,x));w.append(sg)})}
+  if(v.k==="light"){const box=el("div","gun");const l=el("div","lamp "+v.c+(v.f?" flash":""));box.append(l);
+    box.append(el("span","label",(v.c==="alt"?"Alternating red and green":(v.f?"Flashing ":"Steady ")+({g:"green",r:"red",w:"white"}[v.c]))+" · "+v.where));w.append(box)}
+  return w}
 function opts(q){return q.sc?q.choices.map(c=>c[0]):q[1]}
 function gradeOf(q,oi){return q.sc?q.choices[oi][1]:(oi===0?"best":"bad")}
 function limitOf(q){return q&&q.sc?SCN_LIMIT:LIMIT}
@@ -2713,7 +2775,7 @@ function renderChooser(){
   if(window.Peer){const h=el("button","btn primary","Host a live game");h.onclick=startHost;r.append(h)}
   const o=el("button","btn","Projector only (score teams by hand)");o.onclick=()=>{role="offline";render()};r.append(o);
   c.append(r);
-  c.append(el("p","muted","Version 3 · live points"));
+  c.append(el("p","muted","Version 4 · signs & light guns"));
   if(window.Peer){
     c.append(el("p","label","Joining from your phone? Enter the game code"));
     const i=el("input");i.type="text";i.maxLength=4;i.placeholder="CODE";i.autocapitalize="characters";i.style.textTransform="uppercase";i.style.width="8em";
@@ -2788,7 +2850,7 @@ function renderHostLive(){
     c.append(hostBar([["New warm-up",()=>write({}),true]]));return;
   }
   const q=currentQ();
-  c.append(el("p","big",qTitle(q)));scenarioHead(c,q);
+  c.append(el("p","big",qTitle(q)));scenarioHead(c,q);{const v=visual(q);if(v)c.append(v)}
   const pads=el("div","pads");
   S.order.forEach((oi,d)=>{const b=el("div","pad "+LETTERS[d][0]);b.append(el("b",null,LETTERS[d][1]),el("span",null,opts(q)[oi]));if(S.phase!=="q")markPad(b,q,oi,true);pads.append(b)});
   if(S.phase==="q"){
@@ -2841,7 +2903,7 @@ function renderPlayer(){
     if(qSeen!==S.epoch){qSeen=S.epoch}
     const seenAt=window.__seen&&window.__seen.e===S.epoch?window.__seen.t:(window.__seen={e:S.epoch,t:Date.now()}).t;
     if(answeredEpoch===S.epoch){c.append(el("p","big","Answer locked in. Waiting for the reveal…"));return}
-    c.append(el("p","label","Question "+(S.qi+1)));{const pl=el("p","timer");pl.style.fontSize="40px";c.append(pl);const u=()=>{pl.textContent=ptsLabel(Date.now()-seenAt,q)};u();tick=setInterval(u,250)}c.append(el("p",null,qTitle(q)));if(q.sc)c.append(el("p","muted","Read the situation on the big screen."));
+    c.append(el("p","label","Question "+(S.qi+1)));{const pl=el("p","timer");pl.style.fontSize="40px";c.append(pl);const u=()=>{pl.textContent=ptsLabel(Date.now()-seenAt,q)};u();tick=setInterval(u,250)}c.append(el("p",null,qTitle(q)));{const v=visual(q,1);if(v)c.append(v)}if(q.sc)c.append(el("p","muted","Read the situation on the big screen."));
     const pads=el("div","pads");
     S.order.forEach((oi,d)=>{const b=el("button","pad "+LETTERS[d][0]);b.append(el("b",null,LETTERS[d][1]),el("span",null,opts(q)[oi]));
       b.onclick=()=>{answeredEpoch=S.epoch;room.presence({name:myName,ans:{e:S.epoch,d,ms:Date.now()-seenAt}});renderPlayer()};pads.append(b)});
@@ -2872,7 +2934,7 @@ function renderOffline(){
   const q=set.q[O.qi];
   c.append(el("span","label",set.t+" · Question "+(O.qi+1)+" of "+set.q.length));
   const t=el("div","row");const tm=el("span","timer","");t.append(tm);const bar=el("div","bar");const fill=el("i");bar.append(fill);
-  c.append(t,bar,el("p","big",qTitle(q)));scenarioHead(c,q);
+  c.append(t,bar,el("p","big",qTitle(q)));scenarioHead(c,q);{const v=visual(q);if(v)c.append(v)}
   const pads=el("div","pads");O.order.forEach((oi,d)=>{const b=el("div","pad "+LETTERS[d][0]);b.append(el("b",null,LETTERS[d][1]),el("span",null,opts(q)[oi]));if(O.phase==="reveal")markPad(b,q,oi,true);pads.append(b)});
   c.append(pads);if(O.phase==="reveal"&&q.sc)c.append(debrief(q));
   const LIM=limitOf(q);
